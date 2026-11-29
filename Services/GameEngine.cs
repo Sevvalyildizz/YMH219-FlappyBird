@@ -123,8 +123,16 @@ public class GameEngine
             {
                 obstacle.IsScored = true;
                 State.IncrementScore();
+                UpdateLevelAndSpeed();
             }
         }
+    }
+
+    private void UpdateLevelAndSpeed()
+    {
+        int newLevel = 1 + (State.Score / 5);
+        float newSpeed = Math.Min(9.5f, State.BaseSpeed + ((newLevel - 1) * 0.65f));
+        State.UpdateDifficulty(newLevel, newSpeed);
     }
 
     private void CheckCollisions()

@@ -7,6 +7,7 @@ public partial class MainForm : Form
 {
     private readonly GameEngine _engine;
     private readonly GameRenderer _renderer;
+    private readonly HighScoreService _highScoreService;
     private bool _spacePressed;
 
     public MainForm()
@@ -15,6 +16,8 @@ public partial class MainForm : Form
 
         _engine = new GameEngine(gameCanvas.ClientSize.Width, gameCanvas.ClientSize.Height);
         _renderer = new GameRenderer();
+        _highScoreService = new HighScoreService();
+        _engine.State.SetHighScore(_highScoreService.LoadHighScore());
 
         BindEvents();
         UpdateHud();
@@ -72,6 +75,7 @@ public partial class MainForm : Form
             if (_engine.State.Status == GameStatus.GameOver)
             {
                 gameTimer.Stop();
+                _highScoreService.SaveHighScore(_engine.State.HighScore);
             }
         }
         catch (Exception ex)
