@@ -29,58 +29,89 @@ public partial class MainForm : Form
 
         this.KeyDown += MainForm_KeyDown;
         this.KeyUp += MainForm_KeyUp;
+        this.FormClosing += MainForm_FormClosing;
     }
 
     private void GameCanvas_Resize(object? sender, EventArgs e)
     {
-        if (gameCanvas.ClientSize.Width > 0 && gameCanvas.ClientSize.Height > 0)
+        try
         {
-            _engine.ResizeArena(gameCanvas.ClientSize.Width, gameCanvas.ClientSize.Height);
-            gameCanvas.Invalidate();
+            if (gameCanvas.ClientSize.Width > 0 && gameCanvas.ClientSize.Height > 0)
+            {
+                _engine.ResizeArena(gameCanvas.ClientSize.Width, gameCanvas.ClientSize.Height);
+                gameCanvas.Invalidate();
+            }
+        }
+        catch (Exception ex)
+        {
+            HandleGameError("Oyun alanı boyutlandırılırken hata oluştu.", ex);
         }
     }
 
     private void GameCanvas_Paint(object? sender, PaintEventArgs e)
     {
-        _renderer.Render(e.Graphics, _engine);
+        try
+        {
+            _renderer.Render(e.Graphics, _engine);
+        }
+        catch (Exception ex)
+        {
+            gameTimer.Stop();
+            HandleGameError("Oyun ekranı çizilirken hata oluştu.", ex);
+        }
     }
 
     private void GameTimer_Tick(object? sender, EventArgs e)
     {
-        _engine.Update();
-        UpdateHud();
-        gameCanvas.Invalidate();
+        try
+        {
+            _engine.Update();
+            UpdateHud();
+            gameCanvas.Invalidate();
 
-        if (_engine.State.Status == GameStatus.GameOver)
+            if (_engine.State.Status == GameStatus.GameOver)
+            {
+                gameTimer.Stop();
+            }
+        }
+        catch (Exception ex)
         {
             gameTimer.Stop();
+            HandleGameError("Oyun döngüsü güncellenirken hata oluştu.", ex);
         }
     }
 
     private void MainForm_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Space && !_spacePressed)
+        try
         {
-            _spacePressed = true;
-            e.SuppressKeyPress = true;
-
-            if (_engine.State.Status == GameStatus.GameOver)
+            if (e.KeyCode == Keys.Space && !_spacePressed)
             {
-                return;
-            }
+                _spacePressed = true;
+                e.SuppressKeyPress = true;
 
-            if (!gameTimer.Enabled)
+                if (_engine.State.Status == GameStatus.GameOver)
+                {
+                    return;
+                }
+
+                if (!gameTimer.Enabled)
+                {
+                    gameTimer.Start();
+                }
+
+                _engine.StartAndJump();
+                UpdateHud();
+                gameCanvas.Invalidate();
+            }
+            else if (e.KeyCode == Keys.R && _engine.State.Status == GameStatus.GameOver)
             {
-                gameTimer.Start();
+                RestartGame();
             }
-
-            _engine.StartAndJump();
-            UpdateHud();
-            gameCanvas.Invalidate();
         }
-        else if (e.KeyCode == Keys.R && _engine.State.Status == GameStatus.GameOver)
+        catch (Exception ex)
         {
-            RestartGame();
+            HandleGameError("Klavye girdisi işlenirken hata oluştu.", ex);
         }
     }
 
@@ -97,14 +128,26 @@ public partial class MainForm : Form
         RestartGame();
     }
 
-    private void RestartGame()
+    private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
     {
         gameTimer.Stop();
-        _spacePressed = false;
-        _engine.ResetGame();
-        UpdateHud();
-        gameCanvas.Invalidate();
-        this.ActiveControl = null;
+    }
+
+    private void RestartGame()
+    {
+        try
+        {
+            gameTimer.Stop();
+            _spacePressed = false;
+            _engine.ResetGame();
+            UpdateHud();
+            gameCanvas.Invalidate();
+            this.ActiveControl = null;
+        }
+        catch (Exception ex)
+        {
+            HandleGameError("Yeni oyun başlatılırken hata oluştu.", ex);
+        }
     }
 
     private void UpdateHud()
@@ -128,5 +171,16 @@ public partial class MainForm : Form
             lblStatus.Text = "Durum: Game Over";
             lblStatus.ForeColor = Color.FromArgb(248, 113, 113);
         }
+    }
+
+    private void HandleGameError(string message, Exception ex)
+    {
+        lblStatus.Text = "Durum: Hata";
+        lblStatus.ForeColor = Color.OrangeRed;
+        MessageBox.Show(
+            $"{message}\n\nDetay: {ex.Message}",
+            "Hata",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
     }
 }
