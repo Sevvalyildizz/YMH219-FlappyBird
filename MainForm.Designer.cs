@@ -83,11 +83,11 @@ partial class MainForm
         this.btnRestart.FlatStyle = FlatStyle.Flat;
         this.btnRestart.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         this.btnRestart.ForeColor = Color.White;
-        this.btnRestart.Location = new Point(626, 10);
+        this.btnRestart.Location = new Point(630, 10);
         this.btnRestart.Name = "btnRestart";
-        this.btnRestart.Size = new Size(178, 36);
+        this.btnRestart.Size = new Size(174, 36);
         this.btnRestart.TabStop = false;
-        this.btnRestart.Text = "Yeni Oyun / Yeniden Başlat";
+        this.btnRestart.Text = "Yeni Oyun";
         this.btnRestart.UseVisualStyleBackColor = false;
 
         this.gameCanvas.Dock = DockStyle.Fill;
